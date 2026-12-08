@@ -45,7 +45,7 @@ jobs:
           fi
 
       - name: Backfill missing days (schedule runs only)
-        if: ${{ inputs.date == '' }}
+        if: ${{ !inputs.date }}
         working-directory: xwlb
         run: |
           # GitHub 调度延迟可能跨过 UTC 午夜导致当天抓取错位，回补前 3 天的缺口与占位页
