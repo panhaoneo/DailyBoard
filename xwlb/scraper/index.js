@@ -128,6 +128,8 @@ function jinaToMarkdown(text, dateStr) {
   if (idx === -1) return null;
   const body = text.slice(idx + marker.length).trim();
   if (!body) return null;
+  // govopendata 未发布时返回"尚未更新"占位页，视为无内容，避免入库占位文件
+  if (body.includes('尚未更新')) return null;
 
   const lines = [];
   lines.push(`# ${dateStr} 新闻联播文字版`);

@@ -40,8 +40,25 @@ jobs:
             fi
             node scraper/index.js "$SCRAPE_DATE"
           else
-            node scraper/index.js
+            # 源站偶发不可用时不要让整条流水线失败（缺口会在次日被回补）
+            node scraper/index.js || echo "WARN: scrape failed, continuing to build/commit"
           fi
+
+      - name: Backfill missing days (schedule runs only)
+        if: ${{ inputs.date == '' }}
+        working-directory: xwlb
+        run: |
+          # GitHub 调度延迟可能跨过 UTC 午夜导致当天抓取错位，回补前 3 天的缺口与占位页
+          for i in 1 2 3; do
+            D="$(date -u -d "-$i day" +%F)"
+            F="content/$D.md"
+            if [ ! -s "$F" ] || grep -q '尚未更新' "$F"; then
+              echo "Backfilling $D"
+              node scraper/index.js "$D" || echo "WARN: backfill $D failed"
+            else
+              echo "$D OK"
+            fi
+          done
 
       - name: Build site
         working-directory: xwlb
